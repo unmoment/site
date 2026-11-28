@@ -2,6 +2,32 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://unmomentpourparler.ch/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://unmomentpourparler.ch/seul-que-faire.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://unmomentpourparler.ch/parler-a-quelqu-un.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://unmomentpourparler.ch/apres-une-rupture.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://unmomentpourparler.ch/seul-loin-de-chez-soi.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://unmomentpourparler.ch/parler-le-soir.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <priority>0.7</priority>
   </url>
 </urlset>
