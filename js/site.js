@@ -39,13 +39,16 @@
   const aligne=(cible,anim)=>{const b=cible.getBoundingClientRect(),marge=Math.max(24,innerHeight*.04),libre=innerHeight-b.height;
     scrollTo({top:Math.max(0,scrollY+b.top-(libre>2*marge?libre/2:marge)),behavior:anim&&doux?'smooth':'instant'})};
   const section=id=>id&&id!=='contenu'&&d.getElementById(id);
+  const vise=c=>{if(!c.hasAttribute('tabindex'))c.setAttribute('tabindex','-1');c.focus({preventScroll:true})};
+  // les liens internes ne changent jamais l'adresse : un rafraîchissement ne fait donc pas défiler la page tout seul
   d.querySelectorAll('a[href^="#"]').forEach(a=>{const id=a.getAttribute('href').slice(1),cible=section(id);
-    if(cible)a.addEventListener('click',e=>{
-      e.preventDefault();aligne(cible,true);
-      history.replaceState(null,'','#'+id);
-      if(!cible.hasAttribute('tabindex'))cible.setAttribute('tabindex','-1');cible.focus({preventScroll:true})})});
-  // page ouverte ou rechargée avec l'adresse d'une section : même placement qu'après un clic, une fois la mise en page stabilisée
-  const arrivee=section(decodeURIComponent(location.hash.slice(1)));
+    a.addEventListener('click',e=>{e.preventDefault();
+      if(cible){aligne(cible,true);vise(cible)}
+      else if(id==='contenu'){const m=d.getElementById('contenu');m.scrollIntoView({behavior:'instant'});vise(m)}
+      else scrollTo({top:0,behavior:doux?'smooth':'instant'})})});
+  // lien partagé avec l'adresse d'une section (#reserver…) : même placement qu'après un clic, puis l'adresse redevient propre
+  const brut=decodeURIComponent(location.hash.slice(1)),arrivee=section(brut);
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   if(arrivee){if('scrollRestoration' in history)history.scrollRestoration='manual';
     const placer=()=>requestAnimationFrame(()=>aligne(arrivee,false));
     if(d.readyState==='complete')placer();else addEventListener('load',placer);
