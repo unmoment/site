@@ -14,14 +14,14 @@
   const vue=()=>T.find(t=>t.s.getBoundingClientRect().width>0)||T[0];
 
   // le titre est écrit sur la toile : les zones qu'il recouvre restent vierges tant qu'il est affiché
-  let res=[];
+  let res=[],vague=false;
   const reserve=()=>{
     res.forEach(p=>p.classList.remove('r'));res=[];
     const t=vue(),n=new Map();
     titre.querySelectorAll('.ecrit').forEach(e=>{const g=d.createRange();g.selectNodeContents(e);
       for(const b of g.getClientRects())for(let y=b.top+2;y<=b.bottom-3;y+=7)for(let x=b.left-4;x<=b.right+4;x+=10){
         const z=d.elementsFromPoint(x,y).find(q=>q.parentNode===t.s);if(z)n.set(z,(n.get(z)||0)+1)}});
-    n.forEach((k,z)=>{if(k>1){z.classList.add('r');res.push(z)}});
+    n.forEach((k,z)=>{if(k>1){vague||z.classList.add('r');res.push(z)}});
   };
   // un lot de zones ne change jamais d'un bloc : elles partent en rafale, à intervalles irréguliers
   const delai=(z,ms)=>z.style.setProperty('--d',(ms|0)+'ms');
@@ -84,27 +84,56 @@
   const vapeur=()=>{const V=[],S=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
     T.forEach(t=>{const g={};t.s.querySelectorAll('[data-e]').forEach(p=>(g[p.dataset.v]=g[p.dataset.v]||[]).push(p));
       Object.values(g).forEach(zs=>{const ys=zs.map(p=>{const q=p.getBBox();return q.y+q.height/2}),bas=Math.max(...ys),h=bas-Math.min(...ys)||1;
-        V.push({t0:performance.now()-3000*V.length,T:11000,prof:1,zs:zs.map((p,i)=>{const o=getComputedStyle(p).color.match(/\d+/g).map(Number),e=p.dataset.e,f=.08+.17*((i*.618+.27)%1);
+        V.push({t0:performance.now()-1900*V.length,T:7000,prof:1,zs:zs.map((p,i)=>{const o=getComputedStyle(p).color.match(/\d+/g).map(Number),e=p.dataset.e,f=.08+.17*((i*.618+.27)%1);
           return {p,o,s:[0,2,4].map((k,n)=>{const c=parseInt(e.substr(k,2),16);return c+(o[n]-c)*f}),h:(bas-ys[i])/h,j:0,c:''}})})})});
     setInterval(()=>{const m=performance.now();V.forEach(v=>{let f=(m-v.t0)/v.T;
-      if(f>=1){v.t0=m;v.T=9000+6500*Math.random();v.prof=.5+.5*Math.random();v.zs.forEach(z=>z.j=(Math.random()-.5)*.11);f=0}
+      if(f>=1){v.t0=m;v.T=5600+4100*Math.random();v.prof=.5+.5*Math.random();v.zs.forEach(z=>z.j=(Math.random()-.5)*.11);f=0}
       v.zs.forEach(z=>{const x=f-.15*z.h-z.j,a=1-v.prof*S(.24,.44,x)*(1-S(.56,.67,x)),c=a>.995?'':'rgb('+z.s.map((s,n)=>Math.round(s+(z.o[n]-s)*a))+')';
         if(c!==z.c){z.c=c;z.p.style.color=c}})})},380)};
 
+  // le chat dort en boule : son flanc se soulève et retombe une vingtaine de fois par minute, le rythme d'un chat adulte endormi
+  // (une inspiration, une expiration plus longue, une courte pause ; chaque cycle dure un rien de plus ou de moins que le précédent).
+  // Seul le haut du tronc respire : la tête, les oreilles, les pattes et la cuisse ne bougent pas. Quand le flanc monte, son pelage
+  // reçoit un peu plus de la lumière du feu : chaque zone va vers la teinte de la zone plus claire qui la touche, sans l'atteindre,
+  // le milieu d'abord ; celles du pourtour suivent avec retard et retombent les premières. Aucune teinte étrangère à la peinture.
+  // SOUFFLE : pour chaque toile, [rang de la zone, part du chemin vers la teinte voisine, retard] en centièmes, puis cette teinte.
+  const SOUFFLE=[[[145,50,13,"774325"],[176,60,37,"613923"],[177,60,39,"503422"],[186,60,68,"402E21"]],[[103,60,77,"613923"],[131,60,60,"613923"],[141,50,57,"774325"],[161,60,42,"503422"],[173,31,33,"774325"],[213,60,5,"613923"],[215,60,29,"613923"],[217,60,31,"503422"],[222,50,28,"774325"],[223,60,50,"613923"],[227,60,43,"613923"]]];
+  const souffle=()=>{if(!R.animate)return;
+    const S=x=>x*x*(3-2*x),N=18;
+    const niv=u=>u<.37?S(u/.37):u<.88?1-S(((u-.37)/.51)**.8):0;      // 0 : poumons au repos, 1 : pleins
+    const Z=T.map((t,i)=>{const ps=t.s.querySelectorAll('path');
+      return SOUFFLE[i].flatMap(([k,w,h,c])=>{const p=ps[k];if(!p||!p.classList.contains('o'))return [];
+        const o=getComputedStyle(p).color.match(/\d+/g).map(Number);
+        return [{p,o,s:o.map((v,n)=>(parseInt(c.substr(2*n,2),16)-v)*w*.01),h:h*.004}]})});
+    const cycle=()=>{const D=2900*(.93+.14*Math.random()),a=.86+.14*Math.random();
+      if(!d.hidden)Z[T.indexOf(vue())].forEach(z=>{const kf=[];
+        for(let j=0;j<=N;j++){const u=.88*j/N,l=a*Math.min(1,Math.max(0,(niv(u)-z.h)/(1-z.h)));
+          kf.push({offset:u,color:'rgb('+z.o.map((c,n)=>Math.round(c+z.s[n]*l))+')'})}
+        kf.push({offset:1,color:kf[0].color});
+        z.p.animate(kf,{duration:D,easing:'steps('+Math.round(D/60)+',end)'})});
+      setTimeout(cycle,D)};
+    cycle()};
+
   // à l'ouverture : la toile vierge, une vague de couleur qui vient des bords vers le centre, puis repart du centre et ne laisse peints que les éléments de départ
-  const fin=()=>{C.remove('vague');C.add('prete');pret=true;yy=scrollY;but=Math.min(1,yy/course());peins();veille();vapeur()};
+  const fin=()=>{C.remove('vague');C.add('prete');pret=true;yy=scrollY;but=Math.min(1,yy/course());peins();veille();vapeur();souffle()};
   const ouverture=()=>{
     const t=vue();T.forEach(u=>{if(u!==t)depart(u)});
     const b=t.s.getBoundingClientRect(),k=b.width/t.s.viewBox.baseVal.width,w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,N=(x,y)=>Math.hypot((x-cx)/cx,(y-cy)/cy);
     const Z=[];t.imp.concat(t.rest).forEach((p,i)=>{const q=p.getBBox(),x0=Math.max(0,b.left+q.x*k),y0=Math.max(0,b.top+q.y*k),x1=Math.min(w,b.left+(q.x+q.width)*k),y1=Math.min(h,b.top+(q.y+q.height)*k);
-      if(x1>x0&&y1>y0)Z.push({p,garde:i<t.imp.length+t.n0,a:N(Math.min(Math.max(cx,x0),x1),Math.min(Math.max(cy,y0),y1)),z:Math.max(N(x0,y0),N(x1,y0),N(x0,y1),N(x1,y1)),on:false})});
+      if(x1>x0&&y1>y0)Z.push({p,garde:i<t.imp.length+t.n0,g:p.classList.contains('g'),a:N(Math.min(Math.max(cx,x0),x1),Math.min(Math.max(cy,y0),y1)),z:Math.max(N(x0,y0),N(x1,y0),N(x0,y1),N(x1,y1)),on:false})});
     const met=(z,v)=>{if(z.on!==v){z.on=v;z.p.classList.toggle('on',v)}};
+    // le temps de l'ouverture, les zones réservées au titre ne sont plus tenues vierges : la vague les colore puis les délave comme
+    // les autres, à l'aller comme au retour (sauf si l'on a déjà défilé : le titre est alors effacé et elles restent peintes)
+    const G=[...t.s.querySelectorAll('.g')];
+    vague=true;res.forEach(p=>p.classList.remove('r'));G.forEach(p=>p.classList.add('m'));
     C.add('vague');
     const t0=performance.now()+700,T1=1800,T2=2100,L=.3;
     const tour=m=>{const e=m-t0;
       if(e<T1){const r=1.45*(1-e/T1);Z.forEach(z=>met(z,r<=z.z&&r>=z.a-L))}
-      else{const r=1.8*Math.min(1,(e-T1)/T2);Z.forEach(z=>met(z,r>=z.a-L&&(z.garde||r<=z.z+L)))}
-      if(e<T1+T2)requestAnimationFrame(tour);else{depart(t);setTimeout(fin,650)}};
+      else{const r=1.8*Math.min(1,(e-T1)/T2),lib=C.contains('loin'),rs=new Set(res);
+        Z.forEach(z=>met(z,r>=z.a-L&&((z.garde&&(lib||!(z.g||rs.has(z.p))))||r<=z.z+L)))}
+      if(e<T1+T2)requestAnimationFrame(tour);
+      else{depart(t);vague=false;G.forEach(p=>p.classList.remove('m'));res.forEach(p=>p.classList.add('r'));setTimeout(fin,650)}};
     requestAnimationFrame(tour);
   };
   if(scrollY>innerHeight*.5){T.forEach(depart);fin()}else ouverture();
