@@ -116,25 +116,25 @@
 
   // à l'ouverture : la toile vierge, une vague de couleur qui vient des bords vers le centre, puis repart du centre et ne laisse peints que les éléments de départ
   const fin=()=>{C.remove('vague');C.add('prete');pret=true;yy=scrollY;but=Math.min(1,yy/course());peins();veille();vapeur();souffle()};
+  // l'ouverture : toute la toile se peint dans l'ordre d'un peintre (tracé à la main au pinceau : la face du chat d'abord,
+  // lentement, puis de plus en plus vite), puis se décolore rapidement en sens inverse en ne gardant que les objets du départ.
+  // Les zones réservées au titre se peignent aussi pendant l'ouverture, puis s'effacent avec les autres.
+  // ORDRE : rangs des zones (position du <path> dans chaque toile). À refaire si les zones de la toile changent
+  // (outil : outils/visuels, page d'exercice « Ordre de peinture » ; copies dans outils/sources/ordre-tL.json et ordre-tP.json).
+  const ORDRE={"tL":[184,189,172,179,192,195,178,194,183,187,196,188,200,198,205,210,208,212,211,185,180,174,169,175,201,199,193,190,203,206,204,207,177,186,191,182,214,213,215,209,308,176,160,173,103,145,125,96,86,137,152,146,123,163,143,161,167,65,168,122,134,113,110,78,26,29,100,47,171,162,216,218,352,217,197,202,225,99,346,15,224,222,221,337,1,324,312,310,338,2,25,28,38,40,64,339,36,74,30,319,81,55,322,328,320,85,46,57,87,58,101,73,93,327,374,67,43,10,4,95,303,304,104,82,41,362,60,17,14,219,0,332,385,345,106,344,386,318,377,309,314,156,159,165,109,112,158,151,132,116,135,149,154,144,150,127,141,153,166,164,157,148,62,124,170,181,133,316,147,138,228,107,226,136,220,115,97,111,92,118,98,84,102,88,108,39,59,91,77,53,54,18,35,23,8,13,48,37,11,32,16,3,56,61,51,71,75,76,68,80,83,27,359,353,379,354,375,363,360,355,366,372,357,335,371,370,381,326,376,334,383,323,325,52,117,307,142,306,94,128,79,105,114,42,44,20,45,331,89,49,7,5,21,6,19,351,24,350,315,9,343,373,313,12,22,31,305,50,69,63,90,119,140,66,34,72,33,70,131,129,126,120,121,130,139,155,230,229,330,329,240,231,232,235,238,252,244,250,254,258,259,267,264,262,277,284,283,280,255,269,257,294,298,288,261,295,281,263,275,265,245,246,236,247,251,276,272,297,287,291,278,273,289,296,266,271,270,274,243,239,249,242,234,233,223,237,227,241,253,248,256,260,361,365,388,369,317,342,311,321,390,382,348,349,394,398,400,395,279,286,282,290,285,299,336,378,404,399,401,380],"tP":[78,92,72,62,65,82,101,104,112,71,79,83,44,48,122,252,253,296,250,294,41,17,15,28,13,21,33,9,26,47,42,35,261,85,99,108,94,114,123,128,147,169,163,138,157,18,251,22,269,19,24,8,5,1,254,12,4,3,73,57,161,103,76,141,93,131,151,173,213,204,217,222,215,186,156,179,165,139,195,160,148,129,153,182,171,166,180,193,196,200,207,216,219,224,223,227,272,228,276,220,209,281,279,280,262,283,46,81,32,312,59,258,64,313,87,34,318,113,311,249,51,58,331,96,115,61,66,120,264,185,288,155,170,162,174,335,178,194,275,187,338,177,183,172,167,164,168,198,202,201,214,211,263,212,290,298,302,315,199,210,340,349,342,348,285,303,321,337,70,86,20,40,60,69,37,56,52,14,11,25,10,6,7,29,2,0,16,257,299,305,301,50,282,30,31,319,53,23,38,39,27,97,43,54,36,49,80,68,45,74,67,63,90,75,95,84,89,106,124,125,135,126,145,121,143,117,133,152,149,142,159,98,146,107,100,91,102,77,88,308,322,323,351,293,332,333,291,317,289,316,274,354,300,309,306,304,205,231,238,236,265,324,267,243,271,268,277,266,244,242,239,345,246,240,245,347,230,233,320,241,237,232,327,234,235,247,229,218,208,188,192,326,158,310,154,184,137,273,118,109,297,105,292,110,111,116,127,132,140,150,284,181,197,203,221,206,225,226,189,190,191,130,144,136,278,260,259,119,134,255,270,330,364,339,350,366,355,358,372,380,368,371,365,391,387,373,359,369,329,343,336,370,341,314,248,374,377,379,384,383,386,378,389,388,390,392,393,398,397,402,394,401,396,362,55,175,286,325,176,295,256,287,307,328,344]};
   const ouverture=()=>{
     const t=vue();T.forEach(u=>{if(u!==t)depart(u)});
-    const b=t.s.getBoundingClientRect(),k=b.width/t.s.viewBox.baseVal.width,w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,N=(x,y)=>Math.hypot((x-cx)/cx,(y-cy)/cy);
-    const Z=[];t.imp.concat(t.rest).forEach((p,i)=>{const q=p.getBBox(),x0=Math.max(0,b.left+q.x*k),y0=Math.max(0,b.top+q.y*k),x1=Math.min(w,b.left+(q.x+q.width)*k),y1=Math.min(h,b.top+(q.y+q.height)*k);
-      if(x1>x0&&y1>y0)Z.push({p,garde:i<t.imp.length+t.n0,g:p.classList.contains('g'),a:N(Math.min(Math.max(cx,x0),x1),Math.min(Math.max(cy,y0),y1)),z:Math.max(N(x0,y0),N(x1,y0),N(x0,y1),N(x1,y1)),on:false})});
-    const met=(z,v)=>{if(z.on!==v){z.on=v;z.p.classList.toggle('on',v)}};
-    // le temps de l'ouverture, les zones réservées au titre ne sont plus tenues vierges : la vague les colore puis les délave comme
-    // les autres, à l'aller comme au retour (sauf si l'on a déjà défilé : le titre est alors effacé et elles restent peintes)
+    const ps=[...t.s.querySelectorAll('path')],k=t.s.classList.contains('tL')?'tL':'tP',garde=new Set(t.imp.concat(t.rest.slice(0,t.n0)));
+    const seq=ORDRE[k].map(i=>ps[i]).filter(Boolean),vu=new Set(seq);ps.forEach(p=>{if(!vu.has(p))seq.push(p)});
     const G=[...t.s.querySelectorAll('.g')];
     vague=true;res.forEach(p=>p.classList.remove('r'));G.forEach(p=>p.classList.add('m'));
-    C.add('vague');
-    const t0=performance.now()+700,T1=1800,T2=2100,L=.3;
-    const tour=m=>{const e=m-t0;
-      if(e<T1){const r=1.45*(1-e/T1);Z.forEach(z=>met(z,r<=z.z&&r>=z.a-L))}
-      else{const r=1.8*Math.min(1,(e-T1)/T2),lib=C.contains('loin'),rs=new Set(res);
-        Z.forEach(z=>met(z,r>=z.a-L&&((z.garde&&(lib||!(z.g||rs.has(z.p))))||r<=z.z+L)))}
-      if(e<T1+T2)requestAnimationFrame(tour);
-      else{depart(t);vague=false;G.forEach(p=>p.classList.remove('m'));res.forEach(p=>p.classList.add('r'));setTimeout(fin,650)}};
-    requestAnimationFrame(tour);
+    ps.forEach(p=>p.classList.remove('on'));
+    const t0=700,D1=3400,pause=350,D2=1100,N=seq.length,fin1=t0+D1+pause;
+    seq.forEach((p,i)=>setTimeout(()=>{delai(p,0);p.classList.add('on')},t0+D1*Math.pow((i+1)/N,.45)));
+    const inv=seq.filter(p=>!garde.has(p)).reverse(),M=inv.length;
+    inv.forEach((p,i)=>setTimeout(()=>{delai(p,0);p.classList.remove('on')},fin1+D2*(i+1)/M));
+    // à la fin, les zones du titre redeviennent vierges tant que le titre est affiché (sauf si l'on a déjà défilé)
+    setTimeout(()=>{depart(t);vague=false;G.forEach(p=>p.classList.remove('m'));res.forEach(p=>p.classList.add('r'));setTimeout(fin,650)},fin1+D2+300);
   };
   if(scrollY>innerHeight*.5){T.forEach(depart);fin()}else ouverture();
 
@@ -149,6 +149,17 @@
     if(c.contains('g')&&c.contains('on')&&!C.contains('loin')){if(!c.contains('m')){c.add('m');libres.push(z)}}
     else if(!c.contains('on')){c.add('on');libres.push(z)}};
   d.querySelector('.bg').addEventListener('pointerover',e=>peindre(e.target));
+  // à la souris, le pinceau a 16 px de rayon : chaque zone de la toile touchée par ce disque se peint (seulement sur la toile,
+  // pas sur les cartes de texte). Entre deux positions, le trajet est peint aussi pour ne pas laisser de trous.
+  {const RAY=16,pts=[[0,0]];for(const [r,n] of [[8,8],[16,14]])for(let i=0;i<n;i++){const a=2*Math.PI*i/n;pts.push([r*Math.cos(a),r*Math.sin(a)])}
+   const disque=(x,y)=>{const s=vue().s,vus=new Set();for(const [dx,dy] of pts){const z=d.elementsFromPoint(x+dx,y+dy).find(q=>q.tagName==='path'&&q.parentNode===s);if(z&&!vus.has(z)){vus.add(z);peindre(z)}}};
+   let der=null,att=null,raf2=0;
+   const trace2=()=>{raf2=0;if(!att)return;const [x,y]=att;att=null;
+     if(der){const dx=x-der[0],dy=y-der[1],k=Math.min(10,Math.ceil(Math.hypot(dx,dy)/RAY));for(let i=1;i<=k;i++)disque(der[0]+dx*i/k,der[1]+dy*i/k)}else disque(x,y);
+     der=[x,y];geste()};
+   const bg=d.querySelector('.bg');
+   bg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;att=[e.clientX,e.clientY];if(!raf2)raf2=requestAnimationFrame(trace2)});
+   bg.addEventListener('pointerleave',()=>{der=null})}
   // au doigt : quand on balaie l'écran, le navigateur fait défiler la page et ne signale plus les zones survolées.
   // On suit donc le doigt soi-même et on peint chaque zone sur son trajet, points intermédiaires compris pour ne pas laisser de trous.
   let doigt=null,trajet=[],trace=0;

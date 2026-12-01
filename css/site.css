@@ -29,9 +29,10 @@ a:focus-visible,summary:focus-visible{outline:3px solid #2F7FC1;outline-offset:3
 @media (max-aspect-ratio:1/1){.bg .tL{display:none}.bg .tP{display:block}}
 /* une zone est peinte (sa teinte) ou vierge (la toile et son contour, un seul trait discret partout).
    Fond et contour changent ensemble : le contour se fond dans la couleur au moment où celle-ci le rejoint (--q, --u : voir les teintes).
-   --d décale chaque zone pour que les lots reviennent en rafale. */
+   --d décale chaque zone pour que les lots reviennent en rafale.
+   En se peignant, la couleur arrive franchement puis s'ajuste en ralentissant (même durée, courbe de sortie marquée). */
 .toile path{--f:1.5s;fill:currentColor;stroke:currentColor;stroke-width:.9px;vector-effect:non-scaling-stroke;stroke-linejoin:round;
-  transition:fill var(--f) ease var(--d,0s),stroke calc(var(--f)*(1 - var(--q,0))) ease-out calc(var(--d,0s) + var(--f)*var(--q,0)),color .9s linear}
+  transition:fill var(--f) cubic-bezier(.12,.62,.55,1) var(--d,0s),stroke calc(var(--f)*(1 - var(--q,0))) cubic-bezier(.12,.62,.55,1) calc(var(--d,0s) + var(--f)*var(--q,0)),color .9s linear}
 /* vierge : avant d'être peinte, ou tant que le titre est affiché pour les zones sur lesquelles il est écrit (.r) et l'objet qui le porte (.g) */
 .js .toile path:not(.on),.sc:not(.loin) .toile path.r,.sc:not(.loin) .toile path.g:not(.m){fill:var(--toile);stroke:var(--trait);
   transition:fill var(--f) ease var(--d,0s),stroke calc(var(--f)*var(--u,1)) ease-in var(--d,0s),color .9s linear}
