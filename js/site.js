@@ -159,13 +159,26 @@
   d.querySelector('.bg').addEventListener('pointerover',e=>peindre(e.target));
   // à la souris, le pinceau a 16 px de rayon : chaque zone de la toile touchée par ce disque se peint (seulement sur la toile,
   // pas sur les cartes de texte). Entre deux positions, le trajet est peint aussi pour ne pas laisser de trous.
-  {const RAY=16,pts=[[0,0]];for(const [r,n] of [[8,8],[16,14]])for(let i=0;i<n;i++){const a=2*Math.PI*i/n;pts.push([r*Math.cos(a),r*Math.sin(a)])}
-   const disque=(x,y)=>{const s=vue().s,vus=new Set();for(const [dx,dy] of pts){const z=d.elementsFromPoint(x+dx,y+dy).find(q=>q.tagName==='path'&&q.parentNode===s);if(z&&!vus.has(z)){vus.add(z);peindre(z)}}};
-   let der=null,att=null,raf2=0;
-   const trace2=()=>{raf2=0;if(!att)return;const [x,y]=att;att=null;
-     if(der){const dx=x-der[0],dy=y-der[1],k=Math.min(10,Math.ceil(Math.hypot(dx,dy)/RAY));for(let i=1;i<=k;i++)disque(der[0]+dx*i/k,der[1]+dy*i/k)}else disque(x,y);
-     der=[x,y];geste()};
-   const bg=d.querySelector('.bg');
+  // Pour trouver les zones sous le disque sans interroger le navigateur point par point (coûteux sur 400 zones), on garde une
+  // carte des zones : chaque zone dessinée d'une couleur qui porte son rang, à demi-résolution, refaite quand la fenêtre change.
+  {const RAY=16,K=.5,bg=d.querySelector('.bg');let carte=null,cw=0,ch=0,zs=null,pour=null;
+   const dessine=()=>{const t=vue(),m=t.s.getScreenCTM();if(!m)return;zs=[...t.s.querySelectorAll('path')];pour=t.s;
+     cw=Math.ceil(innerWidth*K);ch=Math.ceil(innerHeight*K);const c=d.createElement('canvas');c.width=cw;c.height=ch;
+     const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(m.a*K,m.b*K,m.c*K,m.d*K,m.e*K,m.f*K);
+     zs.forEach((p,i)=>{const n=i+1;x.fillStyle='rgb('+(n&255)+','+(n>>8)+','+((n*37+11)&255)+')';x.fill(new Path2D(p.getAttribute('d')))});
+     carte=x.getImageData(0,0,cw,ch).data};
+   const zone=(X,Y)=>{if(X<0||Y<0||X>=cw||Y>=ch)return null;const o=(Y*cw+X)*4;if(carte[o+3]<255)return null;
+     const n=carte[o]+(carte[o+1]<<8);return n&&n<=zs.length&&carte[o+2]===((n*37+11)&255)?zs[n-1]:null};
+   const R=RAY*K,disque=(x,y,vus)=>{const cx=x*K,cy=y*K;for(let Y=Math.floor(cy-R);Y<=cy+R;Y++)for(let X=Math.floor(cx-R);X<=cx+R;X++){
+     if((X-cx)**2+(Y-cy)**2>R*R)continue;const z=zone(X,Y);if(z)vus.add(z)}};
+   let der=null,att=null,raf2=0,rc=0;
+   const trace2=()=>{raf2=0;if(!att)return;const [x,y]=att;att=null;if(!carte||pour!==vue().s)dessine();if(!carte)return;
+     const vus=new Set();if(der){const dx=x-der[0],dy=y-der[1],k=Math.min(10,Math.ceil(Math.hypot(dx,dy)/RAY));for(let i=1;i<=k;i++)disque(der[0]+dx*i/k,der[1]+dy*i/k,vus)}else disque(x,y,vus);
+     vus.forEach(peindre);der=[x,y];geste()};
+   // la carte se prépare quand le navigateur est libre (après l'ouverture, ou après un changement de taille), pas au premier geste
+   const plusTard=()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>{if(!carte)dessine()},{timeout:2000});
+   setTimeout(plusTard,7000);
+   addEventListener('resize',()=>{clearTimeout(rc);rc=setTimeout(()=>{carte=null;plusTard()},300)});
    bg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;att=[e.clientX,e.clientY];if(!raf2)raf2=requestAnimationFrame(trace2)});
    bg.addEventListener('pointerleave',()=>{der=null})}
   // au doigt : quand on balaie l'écran, le navigateur fait défiler la page et ne signale plus les zones survolées.
