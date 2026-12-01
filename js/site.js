@@ -131,8 +131,13 @@
     ps.forEach(p=>p.classList.remove('on'));
     const t0=700,D1=3400,pause=350,D2=1100,N=seq.length,fin1=t0+D1+pause;
     seq.forEach((p,i)=>setTimeout(()=>{delai(p,0);p.classList.add('on')},t0+D1*Math.pow((i+1)/N,.45)));
-    const inv=seq.filter(p=>!garde.has(p)).reverse(),M=inv.length;
-    inv.forEach((p,i)=>setTimeout(()=>{delai(p,0);p.classList.remove('on')},fin1+D2*(i+1)/M));
+    // en sens inverse : chaque zone redevient vierge à son tour, y compris celles du titre (l'objet qui le porte et les zones
+    // sous les lettres), sauf si l'on a déjà défilé et que le titre est effacé
+    const lettres=new Set(res),porte=new Set(G);
+    const inv=seq.filter(p=>!garde.has(p)||lettres.has(p)||porte.has(p)).reverse(),M=inv.length;
+    inv.forEach((p,i)=>setTimeout(()=>{delai(p,0);
+      if(!garde.has(p))p.classList.remove('on');
+      if(!C.contains('loin')){if(porte.has(p))p.classList.remove('m');if(lettres.has(p))p.classList.add('r')}},fin1+D2*(i+1)/M));
     // à la fin, les zones du titre redeviennent vierges tant que le titre est affiché (sauf si l'on a déjà défilé)
     setTimeout(()=>{depart(t);vague=false;G.forEach(p=>p.classList.remove('m'));res.forEach(p=>p.classList.add('r'));setTimeout(fin,650)},fin1+D2+300);
   };
