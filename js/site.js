@@ -135,6 +135,9 @@
     // sous les lettres), sauf si l'on a déjà défilé et que le titre est effacé
     const lettres=new Set(res),porte=new Set(G);
     const inv=seq.filter(p=>!garde.has(p)||lettres.has(p)||porte.has(p)).reverse(),M=inv.length;
+    // pendant la décoloration, chaque zone pâlit vite (durée courte de la vague) : sinon les effacements se chevauchent et
+    // la toile pâlit d'un bloc au lieu de se défaire dans l'ordre inverse
+    setTimeout(()=>C.add('vague'),fin1);
     inv.forEach((p,i)=>setTimeout(()=>{delai(p,0);
       if(!garde.has(p))p.classList.remove('on');
       if(!C.contains('loin')){if(porte.has(p))p.classList.remove('m');if(lettres.has(p))p.classList.add('r')}},fin1+D2*(i+1)/M));
