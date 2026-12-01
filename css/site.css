@@ -39,7 +39,9 @@ a:focus-visible,summary:focus-visible{outline:3px solid #2F7FC1;outline-offset:3
 /* sur les écrans denses (téléphones, Retina) le trait est affiné pour ne pas paraître plus appuyé */
 @media (min-resolution:1.5dppx){.toile path{stroke-width:.6px}}
 @media (min-resolution:2.5dppx){.toile path{stroke-width:.46px}}
-.vague .toile path{--f:.55s}
+/* décoloration de l'ouverture : chaque zone pâlit vite (0,3 s), pour que l'ordre inverse se lise zone après zone,
+   y compris pour l'objet qui porte le titre et les zones sous les lettres */
+.vague .toile path,.vague.sc:not(.loin) .toile path.r,.vague.sc:not(.loin) .toile path.g:not(.m){--f:.3s}
 .veille .toile path:not(.on){--f:.8s}
 .sc:not(.loin) .toile path.r,.sc:not(.loin) .toile path.g:not(.m){--f:.6s}
 .bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 100% 0%,rgba(255,170,86,.24),rgba(255,170,86,.07) 36%,transparent 60%)}

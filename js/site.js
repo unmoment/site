@@ -129,7 +129,7 @@
     const G=[...t.s.querySelectorAll('.g')];
     vague=true;res.forEach(p=>p.classList.remove('r'));G.forEach(p=>p.classList.add('m'));
     ps.forEach(p=>p.classList.remove('on'));
-    const t0=700,D1=3400,pause=350,D2=1100,N=seq.length,fin1=t0+D1+pause;
+    const t0=700,D1=3400,pause=350,D2=1600,N=seq.length,fin1=t0+D1+pause;
     seq.forEach((p,i)=>setTimeout(()=>{delai(p,0);p.classList.add('on')},t0+D1*Math.pow((i+1)/N,.45)));
     // en sens inverse : chaque zone redevient vierge à son tour, y compris celles du titre (l'objet qui le porte et les zones
     // sous les lettres), sauf si l'on a déjà défilé et que le titre est effacé
